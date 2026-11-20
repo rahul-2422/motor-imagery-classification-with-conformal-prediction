@@ -157,13 +157,23 @@ def accuracy(probs, labels):
 
 
 def conformal_quantile(cal_scores, alpha):
-    """Finite-sample-corrected (1-alpha) quantile of calibration nonconformity
-    scores (split conformal prediction; Vovk, Gammerman & Shafer 2005/2022,
-    Algorithmic Learning in a Random World). See PROGRESS.md, Blocker B6."""
+    """Split conformal threshold (Vovk, Gammerman & Shafer 2005/2022,
+    Algorithmic Learning in a Random World; see PROGRESS.md, Blocker B6).
+    With n calibration scores, let k = ceil((n + 1) * (1 - alpha)).
+    Returns the k-th smallest score, np.sort(scores)[k - 1]. If k > n (the
+    calibration set is too small for this alpha, i.e. n < 1/alpha - 1) the
+    valid threshold is infinity, so the prediction set is every class. If
+    k < 1 (alpha >= 1) it returns -inf, the empty set. The product is rounded
+    to 9 decimals before ceil so float noise (e.g. 49.00000000000001) cannot
+    bump k by one."""
     scores = np.asarray(cal_scores)
     n = len(scores)
-    level = min(1.0, np.ceil((n + 1) * (1 - alpha)) / n)
-    return float(np.quantile(scores, level, method="higher"))
+    k = int(np.ceil(round((n + 1) * (1 - alpha), 9)))
+    if k > n:
+        return np.inf
+    if k < 1:
+        return -np.inf
+    return float(np.sort(scores)[k - 1])
 
 
 def conformal_set_mask(probs, q_hat):

@@ -35,7 +35,7 @@ retraining needed, since both are post-hoc analyses of already-computed
    which is a sharper non-exchangeability example than gradual drift.
 
 2. Abstain-to-command simulation: for a sweep of target miscoverage levels
-   alpha, recompute the Mondrian (per-subject/per-fold) conformal threshold
+   alpha, recompute the per-subject/per-fold split conformal threshold
    from each cached calibration set and reapply it to that subject/fold's
    cached test probabilities. A singleton prediction set "fires" a command;
    throughput = P(singleton). Among fired trials, safety = P(the singleton
@@ -152,7 +152,8 @@ def curve_point(dataset, model, alpha):
     safety = float(np.mean(correct_given_fired)) if correct_given_fired else float("nan")
     overall_coverage = float(np.mean(covered_all))
     return {"dataset": dataset, "model": model, "alpha": float(alpha), "target_coverage": float(1 - alpha),
-            "throughput": throughput, "safety": safety, "overall_coverage": overall_coverage}
+            "throughput": throughput, "n_fired": int(np.sum(fired)), "safety": safety,
+            "overall_coverage": overall_coverage}
 
 
 def run_abstain_curve_all():

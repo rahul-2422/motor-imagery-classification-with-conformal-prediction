@@ -1,5 +1,7 @@
-"""Phase 4: split conformal prediction with Mondrian calibration, stratified by
-subject, on top of EEGNet and the transformer, across all four datasets.
+"""Phase 4: per-subject split conformal prediction on top of EEGNet and the
+transformer, across all four datasets. (EEGNet_EA and DBConformer are one model
+per subject, so this is plain per-subject split conformal, not Mondrian
+calibration, which needs one shared model calibrated per group.)
 
 Design decisions (no blocker needed -- these don't affect the
 validity of split CP's coverage guarantee, only implementation detail):
@@ -19,10 +21,13 @@ validity of split CP's coverage guarantee, only implementation detail):
   coverage validity, which holds for split CP regardless of the underlying
   score function.
 - Calibration set = the same held-out val split already carved out for
-  temperature scaling in Phase 2/3 (20% of the training partition). Reusing
-  it for both is statistically valid: both procedures only require val be
-  held out from training, not from each other.
-- "Mondrian calibration, stratified by subject": since every subject (and,
+  temperature scaling in Phase 2/3 (20% of the training partition). The
+  temperature is fitted on the same split used for conformal calibration, so
+  calibration and test scores are not strictly exchangeable; the effect is
+  expected to be small (one parameter) but is not quantified.
+- Per-subject split conformal (PLAN.md's "Mondrian calibration, stratified
+  by subject"; for these two model families it is per-subject split conformal,
+  since there is one model per subject): since every subject (and,
   for within-session datasets, every fold) already gets its own independently
   trained model, per-subject/per-fold calibration is the natural granularity
   here -- each fold computes its own quantile from its own val split, applied

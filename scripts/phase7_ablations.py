@@ -11,12 +11,16 @@ already-logged output).
    subject/fold's own calibration (val) set down to a fraction of its actual
    size, recompute the conformal quantile, and measure coverage/set-size on
    that subject/fold's (untouched) test set. Fractions swept: 0.1-1.0.
-2. Mondrian (per-subject) vs. pooled calibration: compare each subject's own
-   quantile (Mondrian, what Phases 4-6 actually used) against a single
-   quantile computed by pooling every subject's (and, for within-session
-   datasets, every fold's) calibration scores together. Both give similar
-   marginal coverage; the comparison is in the spread of *per-subject*
-   coverage, which is what Mondrian calibration is specifically for.
+2. Per-subject vs. pooled calibration: compare each subject's own quantile
+   (what Phases 4-6 actually used) against a single quantile computed by
+   pooling every subject's (and, for within-session datasets, every fold's)
+   calibration scores together. Both give similar marginal coverage; the
+   comparison is in the spread of *per-subject* coverage. Caveat: for
+   EEGNet_EA and DBConformer (one model per subject) the pooled baseline mixes
+   scores from different per-subject models, and the per-subject arm is plain
+   per-subject split conformal; only for the shared LaBraM probe is it
+   subject-conditional (Mondrian) calibration against pooling within one
+   model. The "mondrian_*" column and file names are kept for compatibility.
 3. Class imbalance sensitivity: per-class calibration support vs. per-class
    empirical coverage, pooled across subjects/folds. Directly motivated by
    PROGRESS.md, Blocker B2's finding that PhysionetMI's classes are naturally
@@ -125,7 +129,7 @@ def ablation1():
 
 
 # ---------------------------------------------------------------------------
-# Ablation 2: Mondrian (per-subject) vs. pooled calibration
+# Ablation 2: per-subject vs. pooled calibration (see module docstring caveat)
 # ---------------------------------------------------------------------------
 
 def ablation2():
@@ -173,7 +177,7 @@ def ablation2():
             m = sub[sub["model"] == model]
             data.append(m["mondrian_coverage"].values)
             data.append(m["pooled_coverage"].values)
-            labels += [f"{model}\nMondrian", f"{model}\npooled"]
+            labels += [f"{model}\nper-subject", f"{model}\npooled"]
             positions += [i * 2 + 1, i * 2 + 2]
         ax.boxplot(data, positions=positions, widths=0.7)
         ax.set_xticks(positions)
@@ -181,7 +185,7 @@ def ablation2():
         ax.axhline(1 - ALPHA, linestyle="--", color="gray")
         ax.set_title(dataset)
         ax.set_ylabel("per-subject coverage")
-    fig.suptitle("Per-subject coverage spread: Mondrian vs. pooled calibration")
+    fig.suptitle("Per-subject coverage spread: per-subject vs. pooled calibration")
     fig.tight_layout()
     fig.savefig(RESULTS_DIR / "ablation2_mondrian_vs_pooled.png", dpi=150)
     plt.close(fig)
@@ -278,7 +282,7 @@ def curve_point(dataset, model, alpha):
     throughput = float(np.mean(fired))
     safety = float(np.mean(correct_given_fired)) if correct_given_fired else float("nan")
     overall_coverage = float(np.mean(covered_all))
-    return throughput, safety, overall_coverage
+    return throughput, safety, overall_coverage, int(np.sum(fired))
 
 
 def ablation4():
@@ -286,9 +290,9 @@ def ablation4():
     for dataset in ALL_DATASETS:
         for model in MODELS:
             for target_cov, alpha in COVERAGE_LEVELS.items():
-                throughput, safety, overall_coverage = curve_point(dataset, model, alpha)
+                throughput, safety, overall_coverage, n_fired = curve_point(dataset, model, alpha)
                 rows.append({"dataset": dataset, "model": model, "target_coverage": target_cov,
-                             "alpha": alpha, "throughput": throughput, "safety": safety,
+                             "alpha": alpha, "throughput": throughput, "n_fired": n_fired, "safety": safety,
                              "overall_coverage": overall_coverage})
     df = pd.DataFrame(rows)
     df.to_csv(RESULTS_DIR / "ablation4_coverage_sweep.csv", index=False)
