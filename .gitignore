@@ -1,0 +1,7 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded datasets (large, reproducible via scripts/download_datasets.py)
+data

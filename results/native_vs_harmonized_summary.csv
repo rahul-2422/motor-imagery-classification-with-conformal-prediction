@@ -1,0 +1,15 @@
+,,acc,acc,cov,cov,size,size
+setting,,harmonized,native,harmonized,native,harmonized,native
+dataset,model,,,,,,
+BNCI2014_001,DBConformer,0.811,0.716,0.94,0.933,1.513,1.882
+BNCI2014_001,EEGNet_EA,0.74,0.667,0.955,0.932,1.734,2.101
+BNCI2014_001,LaBraM_probe,0.339,0.29,0.913,0.914,2.686,3.534
+PhysionetMI,DBConformer,0.524,0.515,0.934,0.966,2.406,3.934
+PhysionetMI,EEGNet_EA,0.378,0.455,0.93,0.965,2.668,4.219
+PhysionetMI,LaBraM_probe,0.345,0.476,0.928,0.969,2.758,4.743
+Weibo2014,DBConformer,0.77,0.57,0.928,0.911,1.544,2.625
+Weibo2014,EEGNet_EA,0.619,0.51,0.939,0.923,2.071,3.634
+Weibo2014,LaBraM_probe,0.343,0.177,0.941,0.921,2.777,6.166
+Zhou2016,DBConformer,0.855,0.855,0.919,0.919,1.207,1.207
+Zhou2016,EEGNet_EA,0.793,0.793,0.903,0.903,1.416,1.416
+Zhou2016,LaBraM_probe,0.425,0.425,0.923,0.923,2.545,2.545

@@ -1,0 +1,27 @@
+# Core dependencies, pinned to the versions this project was developed and
+# validated against. Install PyTorch first via https://pytorch.org/get-started/locally/
+# for your platform's CUDA build (or CPU-only), then install the rest:
+#
+#   pip install torch==2.14.0 --index-url <your CUDA build's index>
+#   pip install -r requirements.txt
+#
+# torch is listed here too so a plain `pip install -r requirements.txt` still
+# works (it will pull a default CUDA/CPU build from PyPI) -- just install it
+# separately first if you need a specific CUDA version.
+
+torch==2.14.0
+braindecode==1.8.1
+moabb==1.7.2
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+einops==0.8.2
+timm==1.0.29
+
+# Only needed to run notebooks/headline_result.ipynb yourself (not needed to
+# run the phase scripts in scripts/):
+jupyter==1.1.1
+nbconvert==7.17.1
+ipykernel==7.3.0
