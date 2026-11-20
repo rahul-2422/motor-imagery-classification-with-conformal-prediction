@@ -131,24 +131,28 @@ project's own foundation-model checkpoint choice was grounded in (see
 struggle on motor imagery specifically, even after confound-aware
 preprocessing.
 
-**Split conformal prediction** (Mondrian, stratified by subject, 90% target coverage):
+**Split conformal prediction** (per-subject split conformal, 90% target coverage; numbers recomputed after the
+quantile fix logged in `PROGRESS.md`, git tag `results-v2-quantile-fix`; the pre-fix numbers are at tag
+`results-v1-pre-quantile-fix`):
 
 | Dataset | EEGNet coverage / set size | DBConformer coverage / set size | LaBraM coverage / set size |
 |---|---|---|---|
-| BNCI2014_001 | 93.2% / 2.10 | 93.3% / 1.88 | 91.4% / 3.53 |
-| Zhou2016 | 90.3% / 1.42 | 91.9% / 1.21 | 92.3% / 2.55 |
-| Weibo2014 | 92.3% / 3.63 | 91.1% / 2.62 | 92.1% / 6.17 |
-| PhysionetMI | 96.5% / 4.22 | 96.6% / 3.93 | 96.9% / 4.74 |
+| BNCI2014_001 | 90.5% / 1.92 | 92.2% / 1.81 | 89.7% / 3.43 |
+| Zhou2016 | 83.7% / 1.13 | 82.8% / 0.98 | 87.0% / 2.38 |
+| Weibo2014 | 91.0% / 3.47 | 89.9% / 2.51 | 91.1% / 6.07 |
+| PhysionetMI | 93.0% / 3.80 | 93.2% / 3.44 | 93.9% / 4.51 |
 
-Coverage never falls below the 90% target on any of the 12 dataset/architecture
-combinations. DBConformer consistently produces smaller (more efficient)
-prediction sets than EEGNet at equal-or-better coverage; LaBraM's weaker
-underlying classifier needs correspondingly larger sets to reach the same
-coverage target.
+Mean coverage is at or above the 90% target in 7 of the 12 dataset/architecture
+combinations, within 0.3 points of it in two more (BNCI2014_001 LaBraM 89.7%,
+Weibo2014 DBConformer 89.9%), and well below it on Zhou2016 (82.8-87.0%), where
+calibration and test come from different sessions so exchangeability does not
+hold. Subject-level coverage varies more than these means suggest; see
+`reports/post_fix_checks.md`. DBConformer produces smaller prediction sets than
+EEGNet on every dataset; LaBraM's weaker classifier needs larger sets.
 
 **Beyond the core result:** Phase 5 adds an online adaptive-conformal variant
 (ACI) for session drift and an abstain-to-command throughput-vs-safety curve;
-Phase 7 adds four ablations (calibration set size, Mondrian vs. pooled
+Phase 7 adds four ablations (calibration set size, per-subject vs. pooled
 calibration, class imbalance, target coverage sweep). See
 `results/phase5/` and `results/phase7/` for the figures and tables.
 
