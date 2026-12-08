@@ -1,0 +1,135 @@
+=== A1: T <= 0 counts ===
+phase2/phase2_results.csv rows 132 T<=0: 0 min T 1.282
+phase3/phase3_results.csv rows 264 T<=0: 0 min T 1.0717
+phase6/phase6_results.csv rows 608 T<=0: 10 min T -2.0566
+    dataset        model  subject  fold  temperature
+PhysionetMI LaBraM_probe       14     0    -0.725559
+PhysionetMI LaBraM_probe       31     0    -0.107966
+PhysionetMI LaBraM_probe       92     0    -0.606372
+PhysionetMI LaBraM_probe      108     0    -0.937182
+PhysionetMI LaBraM_probe       12     1    -0.026323
+PhysionetMI LaBraM_probe       34     1    -0.225076
+PhysionetMI LaBraM_probe       88     1    -0.797824
+PhysionetMI LaBraM_probe       90     1    -0.998504
+PhysionetMI LaBraM_probe       92     1    -2.056586
+PhysionetMI LaBraM_probe      100     3    -0.888098
+phase6_harmonized/phase6_results.csv rows 608 T<=0: 0 min T 1.3242
+npz native: 1824 units, T<=0: 10 {'PhysionetMI/LaBraM_probe': 10} positive T below 0.001: 0
+native PhysionetMI LaBraM_probe old trial-pooled accuracy 0.4759
+native PhysionetMI LaBraM_probe fixed trial-pooled accuracy 0.4829
+npz_harmonized: 1824 units, T<=0: 1 {'PhysionetMI/DBConformer': 1} positive T below 0.001: 0
+_harmonized PhysionetMI DBConformer old trial-pooled accuracy 0.5235
+_harmonized PhysionetMI DBConformer fixed trial-pooled accuracy 0.5246
+    setting     dataset        model  subject  fold     T_old    T_new
+     native PhysionetMI LaBraM_probe      100     3 -0.888098 0.989007
+     native PhysionetMI LaBraM_probe      108     0 -0.937182 0.995603
+     native PhysionetMI LaBraM_probe       12     1 -0.026323 1.000820
+     native PhysionetMI LaBraM_probe       14     0 -0.725559 0.990393
+     native PhysionetMI LaBraM_probe       31     0 -0.107966 1.000709
+     native PhysionetMI LaBraM_probe       34     1 -0.225076 0.996877
+     native PhysionetMI LaBraM_probe       88     1 -0.797824 1.002187
+     native PhysionetMI LaBraM_probe       90     1 -0.998504 0.991026
+     native PhysionetMI LaBraM_probe       92     0 -0.606372 0.989696
+     native PhysionetMI LaBraM_probe       92     1 -2.056586 0.981758
+_harmonized PhysionetMI  DBConformer       33     1 -4.092805 0.417393
+setting               native              _harmonized             
+dataset          PhysionetMI              PhysionetMI             
+model           LaBraM_probe              DBConformer             
+version                  old       fixed          old        fixed
+accuracy            0.476220    0.482835     0.523897     0.524976
+coverage            0.939509    0.938989     0.934288     0.933478
+set_size            4.507798    4.494005     2.405642     2.401865
+ece_fold_mean       0.130121    0.125147     0.322655     0.322378
+firing              0.000210    0.000210     0.142547     0.144446
+n_fired             4.000000    4.000000  1051.000000  1065.000000
+n_fired_correct     2.000000    2.000000   830.000000   838.000000
+misses              3.000000    3.000000    26.000000    27.000000
+n_subjects        109.000000  109.000000   109.000000   109.000000
+sub_sd              0.022205    0.022280     0.041679     0.042677
+pooled_mean         0.900694    0.898444     0.905700     0.905161
+pooled_sd           0.045503    0.037271     0.044018     0.044663
+class0_cov          0.894094    0.889206     0.953971     0.953971
+class1_cov          0.974848    0.974848     0.943548     0.941935
+class2_cov          0.849597    0.843548     0.905660     0.904840
+class3_cov          0.997931    1.000000          NaN          NaN
+class4_cov          0.820345    0.819524          NaN          NaN
+phase6 {'conformal': {'accuracy': nan, 'ece': nan}, 'mc_dropout': {'accuracy': 0.4829, 'ece': 0.1006}, 'temperature_scaling': {'accuracy': 0.4764, 'ece': 0.1301}, 'uncalibrated_softmax': {'accuracy': 0.4829, 'ece': 0.0984}}
+phase6_harmonized {'conformal': {'accuracy': nan, 'ece': nan}, 'mc_dropout': {'accuracy': 0.343, 'ece': 0.136}, 'temperature_scaling': {'accuracy': 0.3453, 'ece': 0.0897}, 'uncalibrated_softmax': {'accuracy': 0.3453, 'ece': 0.1352}}
+=== A2 ===
+('T_fixed', 'EEGNet_EA') units 545 share ks p<0.05: 0.0183
+             mean  se_by_subject  median_unit
+mean_diff -0.0046         0.0028      -0.0072
+ks         0.1922         0.0026       0.1857
+above90    0.1260         0.0031       0.1143
+above95    0.0806         0.0026       0.0588
+coverage   0.9304         0.0026       0.9429
+expected   0.9307         0.0002       0.9310
+('T_fixed', 'LaBraM_probe') units 545 share ks p<0.05: 0.0
+             mean  se_by_subject  median_unit
+mean_diff -0.0007         0.0002      -0.0028
+ks         0.1544         0.0018       0.1498
+above90    0.1120         0.0021       0.1143
+above95    0.0701         0.0021       0.0588
+coverage   0.9390         0.0021       0.9429
+expected   0.9307         0.0002       0.9310
+('stored', 'EEGNet_EA') units 545 share ks p<0.05: 0.0183
+             mean  se_by_subject  median_unit
+mean_diff -0.0046         0.0028      -0.0072
+ks         0.1922         0.0026       0.1857
+above90    0.1260         0.0031       0.1143
+above95    0.0806         0.0026       0.0588
+coverage   0.9304         0.0026       0.9429
+expected   0.9307         0.0002       0.9310
+('stored', 'LaBraM_probe') units 545 share ks p<0.05: 0.0
+             mean  se_by_subject  median_unit
+mean_diff -0.0009         0.0002      -0.0029
+ks         0.1543         0.0018       0.1450
+above90    0.1112         0.0022       0.1143
+above95    0.0693         0.0021       0.0571
+coverage   0.9395         0.0021       0.9429
+expected   0.9307         0.0002       0.9310
+=== A3 ===
+BNCI2014_001 native {0: 'feet', 1: 'left_hand', 2: 'right_hand', 3: 'tongue'} harmonized {0: 'feet', 1: 'left_hand', 2: 'right_hand'}
+Zhou2016 native {0: 'feet', 1: 'left_hand', 2: 'right_hand'} harmonized {0: 'feet', 1: 'left_hand', 2: 'right_hand'}
+Weibo2014 native {0: 'feet', 1: 'hands', 2: 'left_hand', 3: 'left_hand_right_foot', 4: 'rest', 5: 'right_hand', 6: 'right_hand_left_foot'} harmonized {0: 'feet', 1: 'left_hand', 2: 'right_hand'}
+PhysionetMI native {0: 'feet', 1: 'hands', 2: 'left_hand', 3: 'rest', 4: 'right_hand'} harmonized {0: 'feet', 1: 'left_hand', 2: 'right_hand'}
+=== A4 ===
+    dataset       model     scope  n_trials  n_fired  rest_share_of_fired  movement_firing  movement_n  movement_correct  movement_accuracy  rest_n  rest_accuracy
+PhysionetMI   EEGNet_EA     fold0      3827      367               0.9591           0.0039          15                 7             0.4667     352         0.8778
+PhysionetMI   EEGNet_EA all_folds     19022     1860               0.9629           0.0036          69                40             0.5797    1791         0.8961
+PhysionetMI DBConformer     fold0      3827      535               0.9682           0.0044          17                12             0.7059     518         0.8977
+PhysionetMI DBConformer all_folds     19022     3013               0.9804           0.0031          59                40             0.6780    2954         0.9079
+  Weibo2014   EEGNet_EA     fold0      1108      261               0.4100           0.1390         154               131             0.8506     107         0.9907
+  Weibo2014   EEGNet_EA all_folds      5540     1132               0.4523           0.1119         620               509             0.8210     512         0.9883
+  Weibo2014 DBConformer     fold0      1108      321               0.4548           0.1579         175               141             0.8057     146         1.0000
+  Weibo2014 DBConformer all_folds      5540     1438               0.4930           0.1316         729               607             0.8326     709         0.9929
+=== A5 ===
+     version  fold0  fold1  fold2  fold3  fold4  overall
+    stored_T 0.9605  0.949    1.0 0.9929    1.0   0.9804
+     fixed_T 0.9997  1.000    1.0 1.0000    1.0   0.9999
+uncalibrated 0.9997  1.000    1.0 1.0000    1.0   0.9999
+true rest share 0.4828
+=== A6 ===
+                           0             1             2             3          4          5            6            7
+dataset         BNCI2014_001  BNCI2014_001  BNCI2014_001  BNCI2014_001   Zhou2016   Zhou2016     Zhou2016     Zhou2016
+model              EEGNet_EA     EEGNet_EA   DBConformer   DBConformer  EEGNet_EA  EEGNet_EA  DBConformer  DBConformer
+mode                  static           aci        static           aci     static        aci       static          aci
+coverage              0.9047        0.8997        0.9225        0.8997     0.8369     0.8997       0.8279       0.8971
+set_size              1.9205        2.0363        1.8144        1.7874     1.1315     1.4763       0.9765       1.3491
+firing                0.4255        0.4194        0.5062        0.4958      0.753     0.6526       0.9005       0.7293
+fired_accuracy        0.8722        0.8675        0.9002        0.8918     0.8779     0.8656       0.8773        0.896
+max_alpha_t              0.1         0.315           0.1          0.29        0.1      0.285          0.1         0.22
+subj1_cov                NaN           NaN           NaN           NaN       0.88        0.9       0.8333          0.9
+subj2_cov                NaN           NaN           NaN           NaN     0.9298     0.9018       0.8772       0.8982
+subj3_cov                NaN           NaN           NaN           NaN     0.6146     0.8937       0.7143        0.897
+subj4_cov                NaN           NaN           NaN           NaN     0.9233     0.9033       0.8867       0.8933
+=== A7 ===
+      model  n_test  empty  singleton  multi  coverage  threshold_prob
+  EEGNet_EA     301 0.2458     0.7542    0.0    0.6146          0.7714
+DBConformer     301 0.2093     0.7907    0.0    0.7143          0.8829
+=== A8 ===
+     dataset  range_lo  range_hi  share_db_higher  max_eegnet_advantage
+BNCI2014_001    0.2654    0.7106           0.9686                0.0223
+ PhysionetMI    0.1003    0.6096           1.0000                0.0000
+   Weibo2014    0.1256    0.5888           1.0000                0.0000
+    Zhou2016    0.4241    0.8491           1.0000                0.0000

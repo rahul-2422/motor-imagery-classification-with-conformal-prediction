@@ -1,0 +1,25 @@
+                           0             1             2             3             4             5            6            7            8            9            10           11
+setting                native        native        native        native        native        native  _harmonized  _harmonized  _harmonized  _harmonized  _harmonized  _harmonized
+model            LaBraM_probe  LaBraM_probe  LaBraM_probe  LaBraM_probe  LaBraM_probe  LaBraM_probe  DBConformer  DBConformer  DBConformer  DBConformer  DBConformer  DBConformer
+version                   old           old           old         fixed         fixed         fixed          old          old          old        fixed        fixed        fixed
+target                    0.8           0.9          0.95           0.8           0.9          0.95          0.8          0.9         0.95          0.8          0.9         0.95
+coverage_trials        0.8371        0.9394        0.9689        0.8367        0.9389        0.9688       0.8542       0.9345          1.0       0.8534       0.9337          1.0
+n_fired                    40             4             2            42             4             2         2030         1051            0         2044         1065            0
+fired_ok                   22             2             1            23             2             1         1450          830            0         1458          838            0
+class0_size            3.7291          4.51        4.7495        3.7018        4.4933        4.7438       1.9568       2.3124          3.0       1.9527       2.3084          3.0
+class1_size            3.7249        4.5254        4.7611        3.7034        4.5091        4.7525       2.0831        2.452          3.0        2.079        2.448          3.0
+class2_size            3.7327        4.5298        4.7629        3.7089        4.5218        4.7589       2.1042       2.4578          3.0       2.1009       2.4545          3.0
+class3_size             3.669        4.4889        4.7348        3.6432         4.473        4.7277          NaN          NaN          NaN          NaN          NaN          NaN
+class4_size            3.7297        4.5349        4.7658        3.7034        4.5205        4.7605          NaN          NaN          NaN          NaN          NaN          NaN
+                                     0          1
+model                     LaBraM_probe  EEGNet_EA
+observed_cov_unit_mean         0.93896    0.93037
+resplit_mean                   0.93071     0.9307
+resplit_q025                    0.9251    0.92648
+resplit_q975                     0.937    0.93575
+excess_ties_at_threshold           0.0        0.0
+score_sd                       0.12243    0.29465
+mean_diff                     -0.00073   -0.00457
+       model  stratified_resplit_mean    q025    q975
+LaBraM_probe                  0.93962 0.93613 0.94380
+   EEGNet_EA                  0.93205 0.92730 0.93668
