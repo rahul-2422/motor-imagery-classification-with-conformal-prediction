@@ -8,19 +8,20 @@ ICLR 2024), loaded via `braindecode.models.Labram.from_pretrained
 directly). EEGPT was the named fallback but wasn't needed --
 LaBraM loaded and ran without issue once the details below were worked out.
 
-Confound-filtering (PROGRESS.md, Blocker B5, resolved, follow-up to B4): NeuroAtlas
-found frozen-FM motor-imagery probing is confound-inflated unless a specific
-step is applied first: a 4-40 Hz bandpass, plus removing the first 1 second
-immediately after the trial cue. Applied here as: bandpass filter the full
-epoch, then crop to start at max(epoch tmin, 1.0s past cue) -- verified
-empirically (not assumed) that epochs.tmin exactly equals dataset.interval[0]
-(seconds from cue to epoch start) for every dataset here, so this crop is a
-genuine no-op for BNCI2014_001 (interval starts at 2s) and Weibo2014 (3s), and
-a real crop for Zhou2016 and PhysionetMI (both start at 0s, i.e. at the cue).
-Resampled to 200 Hz after, per B4's confirmed LaBraM input spec (0.1-75 Hz
-bandpass/notch/200 Hz are LaBraM's own required preprocessing; since 4-40 Hz is
-a strict subset, LaBraM's internal filtering becomes a no-op on top, not a
-conflicting requirement -- see B5's own resolution for this point).
+Input band (changed 2026-12-07): 4-75 Hz plus a line-frequency notch (60 Hz
+PhysionetMI, 50 Hz others), both applied to the
+continuous signal inside the MOABB pull, then a crop to start no earlier than
+1 s past the cue and resampling to 200 Hz. The 4 Hz lower edge and the post-cue
+crop are the confound filter of PROGRESS.md, Blocker B5. The upper edge is capped
+below Nyquist for the three 128 Hz PhysionetMI subjects. Earlier runs called
+MotorImagery() with its default 8-32 Hz filter, so the later 4-40 Hz filter
+could not restore anything (git tag results-v3-pre-labram-rerun).
+
+Readout (changed 2026-12-07): mean of the patch tokens that cover real signal
+(all channels, first round(n_samples / 200) one-second patches), not the CLS
+token. Zero padding still reaches these tokens through the patch embedding's
+normalisation and through attention. The temperature is fitted as log T, so it
+cannot go negative.
 
 Two more compatibility details, verified empirically (not
 assumed) rather than derived from either B4 or B5's answers, since they're
@@ -71,7 +72,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from braindecode.models import Labram
 
 from common import (
-    set_seed, train_torch_model, get_logits, fit_temperature, mc_dropout_predict,
+    set_seed, train_torch_model, get_logits, mc_dropout_predict,
     compute_ece, accuracy, conformal_quantile, with_download_retries, N_EPOCHS,
     harmonize_mask, RESULTS_SUFFIX, ONLY_DATASET, RUN_TAG,
 )
@@ -83,8 +84,12 @@ PROBS_DIR.mkdir(parents=True, exist_ok=True)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print("device:", device, flush=True)
 
-CONFOUND_HIGHPASS = 4.0
-CONFOUND_LOWPASS = 40.0
+BAND_LOW = 4.0
+BAND_HIGH = 75.0
+LINE_FREQ = {"BNCI2014_001": 50.0, "Zhou2016": 50.0, "Weibo2014": 50.0, "PhysionetMI": 60.0}
+LOW_SFREQ_SUBJECTS = {"PhysionetMI": (88, 92, 100)}  # 128 Hz recordings
+LOW_SFREQ_BAND_HIGH = 63.0
+PATCH_SAMPLES = 200
 POST_CUE_CROP_S = 1.0
 TARGET_SFREQ = 200.0
 LABRAM_N_TIMES = 3000          # fixed by the pretrained checkpoint's temporal_embedding table
@@ -124,15 +129,27 @@ def get_labram():
 
 
 def load_and_preprocess_epochs(dataset_name, subject, dataset_cls):
-    """Confound-filtered, LaBraM-ready epochs for one subject: 4-40 Hz bandpass,
-    crop to start no earlier than 1s post-cue, resample to 200 Hz. Returns
-    (X: (n_trials, n_chans, n_times) float32, y: raw string labels, ch_names,
-    metadata)."""
+    """LaBraM-ready epochs for one subject: line notch and 4-75 Hz bandpass on
+    the continuous signal, crop to start no earlier than 1s post-cue, resample
+    to 200 Hz. Returns (X: (n_trials, n_chans, n_times) float32, y: raw string
+    labels, ch_names, metadata)."""
+    dataset = dataset_cls()
+    load_raw = dataset._get_single_subject_data
+
+    def load_notched(subj):
+        data = load_raw(subj)
+        for runs in data.values():
+            for raw in runs.values():
+                raw.load_data().notch_filter(LINE_FREQ[dataset_name], verbose="ERROR")
+        return data
+
+    dataset._get_single_subject_data = load_notched
+    high = LOW_SFREQ_BAND_HIGH if subject in LOW_SFREQ_SUBJECTS.get(dataset_name, ()) else BAND_HIGH
     epochs, y, metadata = with_download_retries(
-        lambda: MotorImagery().get_data(dataset=dataset_cls(), subjects=[subject], return_epochs=True)
+        lambda: MotorImagery(fmin=BAND_LOW, fmax=high).get_data(
+            dataset=dataset, subjects=[subject], return_epochs=True)
     )
     epochs.load_data()
-    epochs.filter(CONFOUND_HIGHPASS, CONFOUND_LOWPASS, verbose="ERROR")
     crop_tmin = max(epochs.tmin, POST_CUE_CROP_S)
     epochs.crop(tmin=crop_tmin, verbose="ERROR")
     if abs(epochs.info["sfreq"] - TARGET_SFREQ) > 1e-6:
@@ -155,16 +172,42 @@ def to_labram_input(X_volts):
     return X_uv_scaled
 
 
+_embedding_cache = {}  # trial bytes hash -> embedding; folds reuse the same trials
+
+
 @torch.no_grad()
 def extract_embeddings(X_volts, ch_names, batch_size=32):
-    model = get_labram()
-    X_in = to_labram_input(X_volts)
-    embeds = []
-    for i in range(0, len(X_in), batch_size):
-        xb = torch.from_numpy(X_in[i:i + batch_size]).float().to(device)
-        out = model(xb, ch_names=ch_names, return_features=True)
-        embeds.append(out["cls_token"].cpu())
-    return torch.cat(embeds).numpy()
+    keys = [(tuple(ch_names), hash(x.tobytes())) for x in X_volts]
+    todo = [i for i, k in enumerate(keys) if k not in _embedding_cache]
+    if todo:
+        model = get_labram()
+        n_real = max(1, round(X_volts.shape[-1] / PATCH_SAMPLES))
+        n_chans = X_volts.shape[1]
+        X_in = to_labram_input(X_volts[todo])
+        for i in range(0, len(X_in), batch_size):
+            xb = torch.from_numpy(X_in[i:i + batch_size]).float().to(device)
+            tokens = model(xb, ch_names=ch_names, return_features=True)["features"]
+            # tokens are ordered channel by channel, then time
+            tokens = tokens.reshape(len(xb), n_chans, -1, EMBED_DIM)[:, :, :n_real]
+            for j, e in zip(todo[i:i + batch_size], tokens.mean(dim=(1, 2)).cpu().numpy()):
+                _embedding_cache[keys[j]] = e
+    return np.stack([_embedding_cache[k] for k in keys])
+
+
+def fit_temperature(logits, labels):
+    """Temperature scaling fitted over log T, so T > 0 (common.fit_temperature
+    clamps only inside the loss and can return a negative T)."""
+    log_t = torch.zeros(1, requires_grad=True)
+    optimizer = torch.optim.LBFGS([log_t], lr=0.1, max_iter=200, line_search_fn="strong_wolfe")
+
+    def closure():
+        optimizer.zero_grad()
+        loss = nn.functional.cross_entropy(logits / log_t.exp(), labels.long())
+        loss.backward()
+        return loss
+
+    optimizer.step(closure)
+    return log_t.exp().item()
 
 
 def remap_labels(y_train_full, y_test):

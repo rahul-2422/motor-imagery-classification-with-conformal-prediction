@@ -1,0 +1,2 @@
+variant,mean_coverage,mean_set_size,misses,n_subjects,firing,fired_accuracy,persubject_mean,persubject_sd,persubject_min,pooled_mean,pooled_sd,pooled_min,T_subject33_fold1,subject33_coverage
+"one-fold refit (subject 33 fold 1 positive T, others stored)",0.9335,2.4018648031080825,27,109,0.1444459514444595,0.7868544600938967,0.9334781149543188,0.04267707437571826,0.8235294117647058,0.9051605664802848,0.04466288732513445,0.803030303030303,0.4173926779562232,0.8382352941176471

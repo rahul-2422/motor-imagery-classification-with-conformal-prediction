@@ -1,0 +1,8 @@
+| Dataset | Subjects | Classes (cache index order) | Sessions used | Protocol | Cal. trials per subject-fold (range) | Modal n (folds) | Test trials per subject (range) | Majority-class share (test) | Expected coverage k/(n+1) at modal n |
+|---|---|---|---|---|---|---|---|---|---|
+| BNCI2014_001 | 9 | 4: feet, left_hand, right_hand, tongue | train session 1, test session 2 (MOABB 0train and 1test) | cross-session | 58 to 58 | 58 (9 of 9) | 288 to 288 | 0.250 | 0.915 |
+| Zhou2016 | 4 | 3: feet, left_hand, right_hand | train session 1, test sessions 2 and 3 pooled (MOABB 0, 1 and 2) | cross-session | 27 to 36 | 30 (2 of 4) | 285 to 301 | 0.334 | 0.903 |
+| Weibo2014 | 10 | 7: feet, hands, left_hand, left_hand_right_foot, rest, right_hand, right_hand_left_foot | single session, stratified 5-fold CV | within-session | 80 to 90 | 90 (45 of 50) | 500 to 560 | 0.144 | 0.901 |
+| PhysionetMI | 109 | 5: feet, hands, left_hand, rest, right_hand | single session, stratified 5-fold CV | within-session | 22 to 36 | 28 (530 of 545) | 138 to 222 | 0.483 | 0.931 |
+
+Classes, sessions and protocol are taken from the loader docstrings in scripts/phase2_baseline_suite.py; class names are the MOABB event_id keys (no data loaded), listed in the cached class-index order, which is their alphabetical order (rest is index 3 on PhysionetMI and 4 on Weibo2014). Expected coverage in this table is k/(n+1) at the modal n only, whereas the expected coverage in Table 2 is the simulated mean over each subject's own n (hence Zhou2016 0.903 here against 0.913 in Table 2). Majority-class share is over the cached test labels (folds pooled). Calibration trials are the stored val_probs per subject-fold.
