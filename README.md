@@ -118,10 +118,10 @@ paper Section 4.6. Reproduce it with `HARMONIZED=1 python scripts/phase4_conform
 
 | Dataset | EEGNet | DBConformer | LaBraM (frozen + linear probe) |
 |---|---|---|---|
-| BNCI2014_001 (4-class) | 66.7% | 72.5% | 29.0% (chance 25%) |
-| Zhou2016 (3-class) | 79.3% | 83.7% | 42.5% (chance 33.3%) |
-| Weibo2014 (7-class) | 52.0% | 56.5% | 17.7% (chance 14.3%) |
-| PhysionetMI (5-class) | 45.3% | 51.4% | 47.6% (chance 20%) |
+| BNCI2014_001 (4-class) | 66.7% | 72.5% | 28.3% (chance 25%) |
+| Zhou2016 (3-class) | 79.3% | 83.7% | 43.7% (chance 33.3%) |
+| Weibo2014 (7-class) | 52.0% | 56.5% | 18.9% (chance 14.3%) |
+| PhysionetMI (5-class) | 45.3% | 51.4% | 48.3% (chance 20%) |
 
 DBConformer outperforms EEGNet on every dataset. LaBraM's frozen embeddings
 land well below both task-trained architectures on three of four datasets and
@@ -137,14 +137,14 @@ quantile fix logged in `PROGRESS.md`, git tag `results-v2-quantile-fix`; the pre
 
 | Dataset | EEGNet coverage / set size | DBConformer coverage / set size | LaBraM coverage / set size |
 |---|---|---|---|
-| BNCI2014_001 | 90.5% / 1.92 | 92.2% / 1.81 | 89.7% / 3.43 |
-| Zhou2016 | 83.7% / 1.13 | 82.8% / 0.98 | 87.0% / 2.38 |
-| Weibo2014 | 91.0% / 3.47 | 89.9% / 2.51 | 91.1% / 6.07 |
-| PhysionetMI | 93.0% / 3.80 | 93.2% / 3.44 | 93.9% / 4.51 |
+| BNCI2014_001 | 90.5% / 1.92 | 92.2% / 1.81 | 90.7% / 3.49 |
+| Zhou2016 | 83.7% / 1.13 | 82.8% / 0.98 | 89.0% / 2.54 |
+| Weibo2014 | 91.0% / 3.47 | 89.9% / 2.51 | 90.4% / 5.99 |
+| PhysionetMI | 93.0% / 3.80 | 93.2% / 3.44 | 93.6% / 4.44 |
 
-Mean coverage is at or above the 90% target in 7 of the 12 dataset/architecture
-combinations, within 0.3 points of it in two more (BNCI2014_001 LaBraM 89.7%,
-Weibo2014 DBConformer 89.9%), and well below it on Zhou2016 (82.8-87.0%), where
+Mean coverage is at or above the 90% target in 8 of the 12 dataset/architecture
+combinations, just under it in one more (Weibo2014 DBConformer 89.9%), and below it on
+Zhou2016 (82.8-89.0%), where
 calibration and test come from different sessions so exchangeability does not
 hold. Subject-level coverage varies more than these means suggest; see
 `reports/post_fix_checks.md`. DBConformer produces smaller prediction sets than
