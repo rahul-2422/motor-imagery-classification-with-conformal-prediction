@@ -29,4 +29,4 @@ original path/author metadata.
 }
 ```
 
-See PROGRESS.md, Blocker B3 for the decision this vendoring is based on.
+The full license text is in `LICENSE.md`. See PROGRESS.md, Blocker B3 for the decision this vendoring is based on.
